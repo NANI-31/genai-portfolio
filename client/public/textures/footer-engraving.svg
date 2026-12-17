@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <defs>
+    <linearGradient id="roseBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eda4b1" />
+      <stop offset="50%" stop-color="#e394a2" />
+      <stop offset="100%" stop-color="#d88695" />
+    </linearGradient>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#0b2114" stroke-width="0.9" stroke-opacity="0.22" />
+    </pattern>
+  </defs>
+
+  <!-- Warm botanical rose base matching Sondr wordmark ink -->
+  <rect width="360" height="240" fill="url(#roseBase)" />
+
+  <!-- Subtle woodcut cross-hatch shading pockets -->
+  <ellipse cx="64" cy="58" rx="44" ry="26" fill="url(#hatch)" />
+  <ellipse cx="268" cy="176" rx="52" ry="30" fill="url(#hatch)" />
+  <circle cx="182" cy="118" r="38" fill="url(#hatch)" />
+
+  <!-- Delicate cream highlight swirls -->
+  <g fill="none" stroke="#fdedf0" stroke-opacity="0.32" stroke-width="1.2">
+    <path d="M-20 40 C 40 10, 95 75, 160 42 C 225 10, 290 80, 380 40" />
+    <path d="M-20 198 C 55 162, 130 230, 200 186 C 265 144, 315 215, 380 198" />
+  </g>
+
+  <!-- Botanical leaves, stems & engraving veins (dark forest #0b2114) -->
+  <g fill="none" stroke="#0b2114" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left botanical frond -->
+    <path d="M18 196 C 48 156, 74 114, 108 46" stroke-width="1.9" />
+    <path d="M52 146 C 20 138, 12 108, 34 88 C 56 102, 62 128, 52 146 Z" fill="#0b2114" fill-opacity="0.14" stroke-width="1.5" />
+    <path d="M34 88 L 48 138 M26 112 L 45 124 M30 100 L 44 112" stroke-width="0.95" />
+    <path d="M74 108 C 102 100, 122 118, 114 142 C 90 144, 76 128, 74 108 Z" fill="#0b2114" fill-opacity="0.12" stroke-width="1.5" />
+    <path d="M76 110 L 112 140 M86 114 L 96 132" stroke-width="0.9" />
+    <path d="M96 72 C 74 52, 76 22, 102 14 C 118 32, 116 58, 96 72 Z" stroke-width="1.4" />
+    <path d="M102 16 L 97 68" stroke-width="0.9" />
+
+    <!-- Right botanical blossom & arched leaves -->
+    <path d="M254 228 C 272 170, 296 118, 336 62" stroke-width="1.9" />
+    <path d="M276 168 C 242 152, 240 120, 266 104 C 288 122, 288 150, 276 168 Z" fill="#0b2114" fill-opacity="0.15" stroke-width="1.5" />
+    <path d="M266 106 L 275 162 M254 134 L 272 142" stroke-width="0.9" />
+    <path d="M304 114 C 336 106, 354 128, 342 152 C 316 154, 302 134, 304 114 Z" stroke-width="1.5" />
+    <path d="M306 116 L 340 149" stroke-width="0.9" />
+
+    <!-- Center blossom + astrolabe ring -->
+    <circle cx="182" cy="118" r="52" stroke-width="1.25" stroke-dasharray="3 4" />
+    <circle cx="182" cy="118" r="34" stroke-width="1.5" />
+    <path d="M182 70 C 194 92, 194 104, 182 118 C 170 104, 170 92, 182 70 Z" stroke-width="1.35" />
+    <path d="M182 166 C 194 144, 194 132, 182 118 C 170 132, 170 144, 182 166 Z" stroke-width="1.35" />
+    <path d="M134 118 C 156 106, 168 106, 182 118 C 168 130, 156 130, 134 118 Z" stroke-width="1.35" />
+    <path d="M230 118 C 208 106, 196 106, 182 118 C 196 130, 208 130, 230 118 Z" stroke-width="1.35" />
+
+    <!-- Neural constellation edges & technical blueprint accents -->
+    <path d="M24 38 L 96 72 L 182 42 L 264 68 L 336 28" stroke-width="1.15" />
+    <path d="M134 192 L 182 166 L 236 196 L 310 182" stroke-width="1.15" />
+    <path d="M108 46 L 148 92 M216 92 L 264 68 M148 144 L 134 192 M216 144 L 236 196" stroke-width="1.05" stroke-opacity="0.7" />
+  </g>
+
+  <!-- Node anchor dots -->
+  <g fill="#0b2114">
+    <circle cx="24" cy="38" r="3" />
+    <circle cx="108" cy="46" r="3.5" />
+    <circle cx="182" cy="42" r="3.2" />
+    <circle cx="264" cy="68" r="3.5" />
+    <circle cx="336" cy="28" r="3" />
+    <circle cx="182" cy="118" r="4.5" />
+    <circle cx="134" cy="192" r="3" />
+    <circle cx="236" cy="196" r="3.2" />
+    <circle cx="310" cy="182" r="2.8" />
+    <circle cx="18" cy="196" r="3" />
+  </g>
+</svg>
