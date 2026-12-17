@@ -26,8 +26,7 @@ __pycache__/
 server/storage/
 
 # Separate standalone project repositories
-projects/
-
+/projects/
 # Office temporary lock files
 ~$*.docx
 
@@ -41,3 +40,6 @@ projects/
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+.env*
