@@ -94,6 +94,7 @@ export function Footer() {
 
   const [istClock, setIstClock] = useState(getIstTimeLabel);
   const [statusLive, setStatusLive] = useState(false);
+  const [wordmarkRevealed, setWordmarkRevealed] = useState(false);
   const reducedMotion = useReducedMotionPref();
   const location = useLocation();
   const navigate = useNavigate();
@@ -137,6 +138,40 @@ export function Footer() {
     },
     { scope: footerRef, dependencies: [reducedMotion] },
   );
+
+  useEffect(() => {
+    const wmBox = wmBoxRef.current;
+    if (!wmBox || reducedMotion || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    let wmPlayed = false;
+    const wmObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (
+          entry.isIntersecting &&
+          entry.intersectionRatio >= 0.25 &&
+          !wmPlayed
+        ) {
+          wmPlayed = true;
+          setWordmarkRevealed(true);
+        } else if (
+          !entry.isIntersecting &&
+          entry.boundingClientRect.top > window.innerHeight &&
+          wmPlayed
+        ) {
+          wmPlayed = false;
+          setWordmarkRevealed(false);
+        }
+      },
+      { threshold: [0, 0.25] },
+    );
+
+    wmObserver.observe(wmBox);
+    return () => wmObserver.disconnect();
+  }, [reducedMotion]);
 
   useEffect(() => {
     const sublogo = sublogoRef.current;
@@ -392,6 +427,7 @@ export function Footer() {
                 <FooterPortalWordmark
                   pointerRef={portalPointerRef}
                   reducedMotion={reducedMotion}
+                  isRevealed={reducedMotion || wordmarkRevealed}
                 />
               </Suspense>
             </div>

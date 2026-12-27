@@ -1,18 +1,15 @@
-import {
-  MeshPortalMaterial,
-  OrthographicCamera,
-  PerspectiveCamera,
-} from "@react-three/drei";
+import { PerspectiveCamera, OrthographicCamera, RenderTexture } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { gsap } from "@/animations/gsap/registerGsap";
 import WORDMARK_DATA from "@/data/footerWordmarkGlyphs.json";
 
 const GLYPH_SCALE = 1 / 250;
 const WORDMARK_WORLD_W = WORDMARK_DATA.totalAdvance * GLYPH_SCALE;
 const WORDMARK_WORLD_H =
   (WORDMARK_DATA.maxY - WORDMARK_DATA.minY) * GLYPH_SCALE;
+const CLIP_MIN_Y = -WORDMARK_WORLD_H * 0.5 - 0.03;
 
 function svgPathToShapePath(d) {
   const path = new THREE.ShapePath();
@@ -64,27 +61,96 @@ function svgPathToShapePath(d) {
   return path;
 }
 
-function buildStaticWordmarkGeometry() {
+function createGlyphShadowTexture(glyph) {
+  const padX = 90;
+  const padY = 40;
+  const worldWUnits = glyph.advance + padX * 2;
+  const worldHUnits = WORDMARK_DATA.maxY - WORDMARK_DATA.minY + padY * 2;
+
+  const texW = 512;
+  const texH = Math.max(64, Math.round((texW * worldHUnits) / worldWUnits));
+  const scale = texW / worldWUnits;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = texW;
+  canvas.height = texH;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const gp = new Path2D(glyph.d);
+    const invertedPath = new Path2D();
+    invertedPath.rect(-400, -400, worldWUnits + 800, worldHUnits + 800);
+    invertedPath.addPath(gp);
+
+    ctx.save();
+    ctx.translate(padX * scale, (WORDMARK_DATA.maxY + padY) * scale);
+    ctx.scale(scale, -scale);
+
+    ctx.clip(gp, "evenodd");
+
+    ctx.fillStyle = "#031008";
+    ctx.shadowColor = "rgba(3, 14, 7, 0.72)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetX = 15;
+    ctx.shadowOffsetY = 0;
+    ctx.fill(invertedPath, "evenodd");
+
+    ctx.shadowColor = "rgba(2, 12, 6, 0.88)";
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetX = 5;
+    ctx.shadowOffsetY = 5;
+    ctx.fill(invertedPath, "evenodd");
+
+    ctx.fillStyle = "#fdedf0";
+    ctx.shadowColor = "rgba(253, 237, 240, 0.34)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetX = -2;
+    ctx.shadowOffsetY = -3;
+    ctx.fill(invertedPath, "evenodd");
+
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+
+  return {
+    texture: tex,
+    planeW: worldWUnits * GLYPH_SCALE,
+    planeH: worldHUnits * GLYPH_SCALE,
+  };
+}
+
+function buildPerGlyphAssets() {
   const cx = WORDMARK_DATA.totalAdvance * 0.5 * GLYPH_SCALE;
   const cy = (WORDMARK_DATA.minY + WORDMARK_DATA.maxY) * 0.5 * GLYPH_SCALE;
-  const parts = [];
 
-  for (const glyph of WORDMARK_DATA.glyphs) {
+  return WORDMARK_DATA.glyphs.map((glyph) => {
     const sp = svgPathToShapePath(glyph.d);
     const shapes = sp.toShapes(false);
     const geom = new THREE.ShapeGeometry(shapes, 36);
     geom.scale(GLYPH_SCALE, GLYPH_SCALE, 1);
     geom.translate(glyph.x * GLYPH_SCALE - cx, -cy, 0);
-    parts.push(geom);
-  }
+    geom.computeBoundingBox();
+    geom.computeBoundingSphere();
 
-  const merged = mergeGeometries(parts, false);
-  for (const part of parts) {
-    part.dispose();
-  }
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
-  return merged;
+    const shadow = createGlyphShadowTexture(glyph);
+    const shadowCenterX =
+      (glyph.x + glyph.advance * 0.5) * GLYPH_SCALE - cx;
+
+    return {
+      char: glyph.char,
+      geom,
+      shadowTex: shadow.texture,
+      shadowW: shadow.planeW,
+      shadowH: shadow.planeH,
+      shadowCenterX,
+    };
+  });
 }
 
 function useSvgPlaneTexture(
@@ -129,88 +195,6 @@ function useSvgPlaneTexture(
   useEffect(() => {
     return () => {
       texture?.dispose();
-    };
-  }, [texture]);
-
-  return texture;
-}
-
-function useWordmarkShadowTexture() {
-  const texture = useMemo(() => {
-    const pad = 40;
-    const worldWUnits = WORDMARK_DATA.totalAdvance + pad * 2;
-    const worldHUnits = WORDMARK_DATA.maxY - WORDMARK_DATA.minY + pad * 2;
-
-    const texW = 2800;
-    const texH = Math.round((texW * worldHUnits) / worldWUnits);
-    const scale = texW / worldWUnits;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = texW;
-    canvas.height = texH;
-    const ctx = canvas.getContext("2d");
-
-    if (ctx) {
-      const glyphsPath = new Path2D();
-      for (const glyph of WORDMARK_DATA.glyphs) {
-        const gp = new Path2D(glyph.d);
-        glyphsPath.addPath(gp, new DOMMatrix().translate(glyph.x, 0));
-      }
-
-      const invertedPath = new Path2D();
-      invertedPath.rect(-400, -400, worldWUnits + 800, worldHUnits + 800);
-      invertedPath.addPath(glyphsPath);
-
-      ctx.save();
-      ctx.translate(pad * scale, (WORDMARK_DATA.maxY + pad) * scale);
-      ctx.scale(scale, -scale);
-
-      // Clip strictly to exact glyph silhouettes so zero shadow leaks onto footer background
-      ctx.clip(glyphsPath, "evenodd");
-
-      // 1. Deep soft cavity shadow cast inward from top-left aperture walls
-      ctx.fillStyle = "#031008";
-      ctx.shadowColor = "rgba(3, 14, 7, 0.72)";
-      ctx.shadowBlur = 20;
-      ctx.shadowOffsetX = 15;
-      ctx.shadowOffsetY = 0;
-      ctx.fill(invertedPath, "evenodd");
-
-      // 2. Crisp recessed wall-thickness bevel hugging every serif, stem, and counter hole
-      ctx.shadowColor = "rgba(2, 12, 6, 0.88)";
-      ctx.shadowBlur = 5;
-      ctx.shadowOffsetX = 5;
-      ctx.shadowOffsetY = 5;
-      ctx.fill(invertedPath, "evenodd");
-
-      // 3. Subtle lower-right inner edge catchlight for physical cutout definition
-      ctx.fillStyle = "#fdedf0";
-      ctx.shadowColor = "rgba(253, 237, 240, 0.34)";
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetX = -2;
-      ctx.shadowOffsetY = -3;
-      ctx.fill(invertedPath, "evenodd");
-
-      ctx.restore();
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = true;
-    tex.needsUpdate = true;
-
-    return {
-      texture: tex,
-      planeW: worldWUnits * GLYPH_SCALE,
-      planeH: worldHUnits * GLYPH_SCALE,
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      texture.texture.dispose();
     };
   }, [texture]);
 
@@ -290,7 +274,6 @@ function Layered2DArtworkPlanes() {
 
   return (
     <group>
-      {/* Far 2D base botanical engraving sheet (oversized so extreme corner panning never hits plane edges) */}
       <mesh position={[0, 0, -6.8]}>
         <planeGeometry args={[120, 36]} />
         {bgTex ? (
@@ -305,7 +288,6 @@ function Layered2DArtworkPlanes() {
         )}
       </mesh>
 
-      {/* Midground transparent 2D botanical leaves & astrolabes */}
       {midTex && (
         <mesh position={[0, 0, -3.6]} renderOrder={1}>
           <planeGeometry args={[96, 30]} />
@@ -319,7 +301,6 @@ function Layered2DArtworkPlanes() {
         </mesh>
       )}
 
-      {/* Foreground transparent 2D ink foliage & highlight filaments */}
       {fgTex && (
         <mesh position={[0, 0, -1.35]} renderOrder={2}>
           <planeGeometry args={[72, 22]} />
@@ -336,53 +317,170 @@ function Layered2DArtworkPlanes() {
   );
 }
 
-function PortalSceneContent({ pointerRef, reducedMotion }) {
-  const staticGeometry = useMemo(() => buildStaticWordmarkGeometry(), []);
-  const cutoutInnerShadow = useWordmarkShadowTexture();
+const PORTAL_VERTEX_SHADER = `
+  varying float vWorldY;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldY = wp.y;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const PORTAL_FRAGMENT_SHADER = `
+  uniform sampler2D uPortalMap;
+  uniform vec2 uResolution;
+  uniform float uClipMinY;
+  varying float vWorldY;
+  void main() {
+    if (vWorldY < uClipMinY) discard;
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    vec4 t = texture2D(uPortalMap, uv);
+    gl_FragColor = t;
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+function PortalSceneContent({ pointerRef, reducedMotion, isRevealed }) {
+  const glyphAssets = useMemo(() => buildPerGlyphAssets(), []);
+  const glyphGroupRefs = useRef([]);
+  const materialRefs = useRef([]);
+  const portalTextureRef = useRef(null);
+  const { size, viewport } = useThree();
+
+  const glyphTargets = useMemo(
+    () =>
+      WORDMARK_DATA.glyphs.map(() => ({
+        yRatio: reducedMotion ? 0 : 1.2,
+      })),
+    [reducedMotion],
+  );
+
+  const baselineClipPlane = useMemo(
+    () => [new THREE.Plane(new THREE.Vector3(0, 1, 0), -CLIP_MIN_Y)],
+    [],
+  );
 
   useEffect(() => {
     return () => {
-      staticGeometry.dispose();
+      for (const g of glyphAssets) {
+        g.geom.dispose();
+        g.shadowTex.dispose();
+      }
     };
-  }, [staticGeometry]);
+  }, [glyphAssets]);
+
+  useEffect(() => {
+    gsap.killTweensOf(glyphTargets);
+
+    if (reducedMotion) {
+      glyphTargets.forEach((t) => {
+        t.yRatio = 0;
+      });
+      return undefined;
+    }
+
+    if (isRevealed) {
+      gsap.fromTo(
+        glyphTargets,
+        { yRatio: 1.2 },
+        {
+          yRatio: 0,
+          duration: 1.05,
+          ease: "sonder",
+          stagger: 0.065,
+        },
+      );
+    } else {
+      gsap.set(glyphTargets, { yRatio: 1.2 });
+    }
+
+    return () => {
+      gsap.killTweensOf(glyphTargets);
+    };
+  }, [isRevealed, reducedMotion, glyphTargets]);
+
+  useFrame((state) => {
+    const resX = Math.max(1, state.size.width * state.viewport.dpr);
+    const resY = Math.max(1, state.size.height * state.viewport.dpr);
+
+    materialRefs.current.forEach((mat) => {
+      if (!mat) return;
+      if (portalTextureRef.current) {
+        mat.uniforms.uPortalMap.value = portalTextureRef.current;
+      }
+      mat.uniforms.uResolution.value.set(resX, resY);
+    });
+
+    const shiftSpan = WORDMARK_WORLD_H * 1.15;
+    glyphGroupRefs.current.forEach((group, idx) => {
+      if (!group) return;
+      const ratio = glyphTargets[idx]?.yRatio ?? 0;
+      group.position.y = -ratio * shiftSpan;
+    });
+  });
 
   return (
     <>
       <OrthoWordmarkFit />
 
-      {/* Outer CH. SIVA silhouette stays 100% static at z = 0 */}
-      <mesh geometry={staticGeometry} position={[0, 0, 0]}>
-        <MeshPortalMaterial worldUnits={false} resolution={512} blur={0}>
-          <PerspectiveCamera
-            makeDefault
-            fov={34}
-            position={[0, 0, 5.4]}
-            near={0.1}
-            far={40}
-          />
-          <PortalCameraRig
-            pointerRef={pointerRef}
-            reducedMotion={reducedMotion}
-          />
-
-          <color attach="background" args={["#e69aa8"]} />
-
-          <Layered2DArtworkPlanes />
-        </MeshPortalMaterial>
-      </mesh>
-
-      {/* Static per-letter inner bevel & ambient-occlusion shadow clipped cleanly inside CH. SIVA */}
-      <mesh position={[0, 0, 0.02]} renderOrder={4}>
-        <planeGeometry
-          args={[cutoutInnerShadow.planeW, cutoutInnerShadow.planeH]}
+      <RenderTexture
+        ref={portalTextureRef}
+        frames={Infinity}
+        width={Math.max(256, Math.round(size.width * viewport.dpr))}
+        height={Math.max(64, Math.round(size.height * viewport.dpr))}
+      >
+        <PerspectiveCamera
+          makeDefault
+          fov={34}
+          position={[0, 0, 5.4]}
+          near={0.1}
+          far={40}
         />
-        <meshBasicMaterial
-          map={cutoutInnerShadow.texture}
-          transparent
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
+        <PortalCameraRig pointerRef={pointerRef} reducedMotion={reducedMotion} />
+        <color attach="background" args={["#e69aa8"]} />
+        <Layered2DArtworkPlanes />
+      </RenderTexture>
+
+      {glyphAssets.map((item, idx) => (
+        <group
+          key={`${item.char}-${idx}`}
+          ref={(el) => {
+            glyphGroupRefs.current[idx] = el;
+          }}
+        >
+          <mesh geometry={item.geom} position={[0, 0, 0]}>
+            <shaderMaterial
+              ref={(el) => {
+                materialRefs.current[idx] = el;
+              }}
+              attach="material"
+              vertexShader={PORTAL_VERTEX_SHADER}
+              fragmentShader={PORTAL_FRAGMENT_SHADER}
+              toneMapped={false}
+              uniforms={{
+                uPortalMap: { value: null },
+                uResolution: { value: new THREE.Vector2(1, 1) },
+                uClipMinY: { value: CLIP_MIN_Y },
+              }}
+            />
+          </mesh>
+
+          <mesh
+            position={[item.shadowCenterX, 0, 0.02]}
+            renderOrder={4}
+          >
+            <planeGeometry args={[item.shadowW, item.shadowH]} />
+            <meshBasicMaterial
+              map={item.shadowTex}
+              transparent
+              depthWrite={false}
+              toneMapped={false}
+              clippingPlanes={baselineClipPlane}
+            />
+          </mesh>
+        </group>
+      ))}
     </>
   );
 }
@@ -405,7 +503,11 @@ class PortalCanvasBoundary extends Component {
   }
 }
 
-export default function FooterPortalWordmark({ pointerRef, reducedMotion }) {
+export default function FooterPortalWordmark({
+  pointerRef,
+  reducedMotion,
+  isRevealed = true,
+}) {
   const staticFallback = (
     <p className="footer_wm-fallback" aria-hidden="true">
       CH. SIVA
@@ -423,6 +525,7 @@ export default function FooterPortalWordmark({ pointerRef, reducedMotion }) {
           gl={{
             alpha: true,
             antialias: true,
+            localClippingEnabled: true,
             powerPreference: "high-performance",
           }}
           style={{ background: "transparent" }}
@@ -430,6 +533,7 @@ export default function FooterPortalWordmark({ pointerRef, reducedMotion }) {
           <PortalSceneContent
             pointerRef={pointerRef}
             reducedMotion={reducedMotion}
+            isRevealed={isRevealed}
           />
         </Canvas>
       </PortalCanvasBoundary>

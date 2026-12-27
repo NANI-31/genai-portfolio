@@ -6,7 +6,7 @@ FastAPI + LangGraph + FAISS (`IndexFlatIP`) + Pydantic v2 backend powering `/api
 
 ## Architecture
 
-- **`app/knowledge/portfolio_corpus.py`**: Indexes Siva's profile, education, skills, `Siva_Resume.pdf`, and all 6 engineered systems (`DocuMind`, `RetainIQ`, `FlowPilot`, `ResearchOS`, `FraudLens`, `AegisGraph`).
+- **`app/knowledge/portfolio_corpus.py`**: Indexes Siva's profile, education, skills, `Siva_Resume.pdf`, and all 4 engineered systems (`DocuMind`, `TriageFlow`, `SQLPilot`, `CreditGuard`).
 - **`app/retrieval/faiss_store.py`**: In-memory FAISS `IndexFlatIP` (`384`-dim vectors) with `activeProjectSlug` relevance boosting and Maximal Marginal Relevance (`MMR λ=0.72`) diversity re-ranking.
 - **`app/guardrails/security.py`**: Prompt-injection detector, out-of-scope router, `<portfolio_evidence>` XML sandboxing, and Pydantic v2 `CitationSource` provenance verifier.
 - **`app/graph/chat_workflow.py`**: Compiled LangGraph `StateGraph` (`input_guard -> retrieve -> scope_router -> prepare_fallback`) streaming real OpenAI/OpenRouter tokens when `LLM_API_KEY` is configured or grounded synthesis cleanly offline.
@@ -26,6 +26,5 @@ uv pip install -r requirements.txt
 ## Verification
 
 ```rust
-.\.venv\Scripts\python.exe -m compileall app evaluation
-.\.venv\Scripts\python.exe -m evaluation.verify_server
+.\.venv\Scripts\python.exe -m compileall app
 ```
