@@ -1,15 +1,27 @@
 export const EXPERIENCE_TIMELINE = [
   {
+    id: 'iitp-ai-ml-cert',
+    period: 'Jun 2026 – Dec 2026',
+    type: 'Certification',
+    title: 'Certificate Program in AI and ML',
+    organization: 'Vishlesan i-Hub, IIT Patna (Masai School)',
+    location: 'India',
+    highlight: 'Python, SQL, Classical ML, RAG & LangGraph',
+    summary:
+      'Completed hands-on training in Python, SQL, Classical ML, RAG, LangChain, and LangGraph multi-agent orchestration.',
+    skills: ['Python', 'SQL', 'Classical ML', 'RAG', 'LangChain', 'LangGraph'],
+  },
+  {
     id: 'naresh-tech-cert',
     period: 'Apr 2025 – Aug 2025',
     type: 'Certification',
     title: 'UI Full Stack Web Development Certification',
     organization: 'Naresh Technologies',
     location: 'India',
-    highlight: 'React, JavaScript & Full-Stack Engineering',
+    highlight: 'React, Express.js, MongoDB & MERN',
     summary:
-      'Completed intensive hands-on training covering modern React UI architecture, JavaScript fundamentals, state management, REST API integration, and end-to-end full-stack web delivery.',
-    skills: ['React.js', 'JavaScript', 'HTML/CSS', 'REST APIs', 'Full-Stack'],
+      'Completed training focused on React, Express.js, MongoDB, and MERN full-stack web development.',
+    skills: ['React.js', 'Express.js', 'MongoDB', 'JavaScript', 'REST APIs'],
   },
   {
     id: 'btech-cse',
@@ -45,11 +57,9 @@ export const EARLY_EDUCATION = [
 ]
 
 export const SOFT_SKILLS = [
-  'Problem Solving',
-  'Attention to Detail',
-  'Team Collaboration',
-  'Project Management',
-  'Fast Learner',
   'Adaptability',
-  'Communication',
+  'Creativity & Innovation',
+  'Time Management',
+  'Continuous Learning',
+  'Clear Technical Communication',
 ]

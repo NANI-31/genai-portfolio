@@ -25,7 +25,7 @@ export function OurWorkGallerySection() {
           <div className="max-w-2xl">
             <p className="sonder-eyebrow text-burgundy">Project Archive</p>
             <h2 className="mt-2 font-serif text-4xl font-bold leading-[1.02] tracking-[-0.03em] text-forest-deep sm:text-6xl">
-              Six End-to-End Gen AI, Agentic &amp; ML Systems.
+              Four End-to-End Gen AI, Agentic &amp; ML Systems.
             </h2>
           </div>
           <p className="sonder-eyebrow text-forest-deep/65">

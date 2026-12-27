@@ -7,14 +7,14 @@ export const HERO_FLOATING_MODULES = [
     id: 'langgraph',
     label: '01 / ORCHESTRATION',
     title: 'LangGraph Agents',
-    meta: 'Conditional Graph Routing',
+    meta: 'Cyclic Guardrails & SQL',
     startPercent: 20,
     endPercent: -20,
   },
   {
     id: 'faiss-rag',
     label: '02 / RETRIEVAL',
-    title: 'FAISS & Atlas Vector',
+    title: 'Atlas, Chroma & FAISS',
     meta: 'MMR + Grounded Citations',
     startPercent: 12,
     endPercent: -12,
@@ -23,14 +23,14 @@ export const HERO_FLOATING_MODULES = [
     id: 'scikit',
     label: '03 / MODELING',
     title: 'Scikit-Learn Suites',
-    meta: 'Leakage-Free & Calibrated',
+    meta: 'Cost-Sensitive & Leakage-Free',
     startPercent: 24,
     endPercent: -24,
   },
   {
     id: 'mern-fastapi',
     label: '04 / FULL-STACK',
-    title: 'React 19 & FastAPI',
+    title: 'React, MERN & FastAPI',
     meta: 'Multi-Tenant SaaS & SSE',
     startPercent: 16,
     endPercent: -16,
@@ -43,37 +43,37 @@ export const VALUES_WHEEL_ITEMS = [
     label: 'Grounded RAG',
     eyebrow: '01 / RETRIEVAL TRUTH',
     statement: ENGINEERING_PILLARS[0].description,
-    tags: ['Atlas Vector & FAISS', 'MMR Re-Ranking', 'Source Citations'],
+    tags: ['Atlas Vector & FAISS', 'ChromaDB MMR', 'Page Citations'],
   },
   {
     id: 'stateful-agents',
     label: 'Stateful Agents',
     eyebrow: '02 / MULTI-AGENT FLOW',
     statement: ENGINEERING_PILLARS[1].description,
-    tags: ['LangGraph', 'HITL Checkpoints', 'Deterministic Guards'],
+    tags: ['LangGraph', 'Cyclic Retries', 'PII & SQL Guards'],
   },
   {
     id: 'schema-guardrails',
     label: 'Schema Guardrails',
     eyebrow: '03 / VALIDATED OUTPUTS',
     statement:
-      'Every LLM extraction passes through strict Instructor / Pydantic v2 contracts and deterministic citation provenance checks.',
-    tags: ['Pydantic v2', 'Instructor', 'Safe Refusal'],
+      'Every LLM extraction passes through strict Instructor + Pydantic v2 / PydanticOutputParser contracts, injection blocking, and deterministic refusal gates.',
+    tags: ['Pydantic v2', 'XML Sandboxing', 'Safe Refusal'],
   },
   {
     id: 'leakage-free-ml',
     label: 'Leakage-Free ML',
     eyebrow: '04 / RIGOROUS EVALUATION',
     statement:
-      'Stratified and chronological train/test splits, in-fold ColumnTransformers, Platt calibration, and cost-sensitive thresholds prevent optimistic leakage.',
-    tags: ['Scikit-learn', 'Temporal Splits', 'PSI Drift'],
+      'Leakage-safe 5-fold GridSearchCV Scikit-learn pipelines and asymmetric cost-sensitive threshold tuning translate recall gains into measurable business profit.',
+    tags: ['RandomForest', '5-Fold GridSearchCV', 'Cost Thresholds'],
   },
   {
     id: 'fullstack-craft',
     label: 'Full-Stack Craft',
-    eyebrow: '05 / MULTI-TENANT SAAS',
+    eyebrow: '05 / END-TO-END SYSTEMS',
     statement: ENGINEERING_PILLARS[2].description,
-    tags: ['React 19', 'FastAPI', 'MongoDB & R2'],
+    tags: ['React 19', 'FastAPI & Express', 'MongoDB & TiDB'],
   },
 ]
 
@@ -81,22 +81,22 @@ export const FLAGSHIP_STACK_CARDS = [
   {
     ...PROJECTS[0],
     eyebrowLeft: '01 / ENTERPRISE DOCUMENT AI',
-    eyebrowRight: '2026 · ATLAS VECTOR RAG + INSTRUCTOR',
+    eyebrowRight: '2026 · ATLAS VECTOR RAG + PYDANTIC',
     accentBg: '#355342',
     inkColor: '#f1f2f4',
     badgeBg: 'rgba(241, 242, 244, 0.14)',
     pullQuote:
-      '96.67% Recall@3 and 100% page coverage across 20 golden Q&A pairs using tenant-filtered Atlas Vector Search, MMR (λ=0.65), and Pydantic v2 verification.',
+      '0.9667 Recall@3, 0.9000 MRR, and 100% page coverage across 20 Q&A pairs via MMR (λ=0.65), < 0.20 refusal, and PyJWT RBAC isolation.',
   },
   {
-    ...PROJECTS[5],
-    eyebrowLeft: '06 / GUARDRAILED AGENTIC RAG',
-    eyebrowRight: 'LANGGRAPH + FAISS + PYDANTIC V2',
+    ...PROJECTS[1],
+    eyebrowLeft: '02 / GOVERNED TRIAGE AGENT',
+    eyebrowRight: '2026 · LANGGRAPH + MERN + CHROMADB',
     accentBg: '#4b5563',
     inkColor: '#f8f9fa',
     badgeBg: 'rgba(248, 249, 250, 0.16)',
     pullQuote:
-      '6-node LangGraph orchestrator combining input injection blocking, XML chunk sandboxing, a 0.18 cosine refusal gate, and Pydantic v2 chunk_id validation.',
+      'Cyclic LangGraph workflow combining reversible PII masking, injection blocking, ChromaDB Policy RAG with MMR, and a MERN + JWT Reviewer Inbox.',
   },
 ]
 
@@ -127,12 +127,12 @@ export const ARCHITECTURE_LAB_TABS = [
     label: 'DocuMind Vector RAG',
     eyebrow: 'TENANT-SCOPED ATLAS SEARCH + MMR',
     summary:
-      'How DocuMind isolates multi-tenant enterprise documents in MongoDB Atlas Vector Search, re-ranks diverse pages via MMR, and sandboxes untrusted text inside XML delimiters.',
+      'How DocuMind isolates multi-tenant enterprise documents in MongoDB Atlas Vector Search, re-ranks diverse pages via MMR, and sandboxes untrusted text inside <document_evidence>.',
     nodes: [
-      { step: '01', name: 'PyJWT Tenant Resolver', detail: 'Extracts organizationId strictly from token' },
-      { step: '02', name: 'Atlas Pre-Filter Search', detail: 'Filters organizationId + docType before scoring' },
-      { step: '03', name: 'MMR Re-Ranker (λ=0.65)', detail: 'Boosts page diversity (100% page coverage)' },
-      { step: '04', name: 'Instructor Extractor', detail: 'Pydantic v2 schema + chunk_id grounding check' },
+      { step: '01', name: 'PyJWT Tenant Resolver', detail: 'Enforces organizationId RBAC & token rotation' },
+      { step: '02', name: 'R2 & ML Ingestion', detail: 'SHA-256 dedup & LogisticRegression classifier' },
+      { step: '03', name: 'MMR Search (λ=0.65)', detail: '0.9667 Recall@3 & < 0.20 cosine refusal gate' },
+      { step: '04', name: 'Instructor + Pydantic', detail: 'SSE [Page N] citations & /compare version diffs' },
     ],
     codeLanguage: 'python',
     codeSnippet: `pipeline = [
@@ -140,54 +140,51 @@ export const ARCHITECTURE_LAB_TABS = [
         "index": "vector_index",
         "path": "embedding",
         "queryVector": query_vec,
-        "filter": {"organizationId": org_id, "docType": doc_type},
+        "filter": {"organizationId": org_id},
         "limit": top_k * 3,
     }},
 ]
 reranked = maximal_marginal_relevance(query_vec, hits, lambda_mult=0.65, k=3)`,
   },
   {
-    id: 'langgraph-guardrail',
-    label: 'LangGraph StateGraph',
-    eyebrow: '6-NODE GUARDRAIL & HITL WORKFLOW',
+    id: 'triage-sql-agents',
+    label: 'TriageFlow & SQLPilot',
+    eyebrow: 'CYCLIC LANGGRAPH GUARDRAIL AGENTS',
     summary:
-      'How AegisGraph and FlowPilot enforce deterministic security, cosine refusal gates, and policy rules in LangGraph outside the LLM.',
+      'How TriageFlow and SQLPilot use cyclic LangGraph retries, reversible PII masking, injection guardrails, and ChromaDB/FAISS retrieval.',
     nodes: [
-      { step: '01', name: 'input_guard & router', detail: 'Blocks jailbreaks & out-of-scope queries early' },
-      { step: '02', name: 'FAISS / Policy Check', detail: 'IDSelectorBatch vector lookup & RBAC allowlists' },
-      { step: '03', name: 'grader <-> rewriter', detail: '0.18 cosine gate with bounded 1-step retry' },
-      { step: '04', name: 'Pydantic validator', detail: 'Verifies schema types & chunk_id provenance' },
+      { step: '01', name: 'PII Mask & Guard', detail: 'Reversible PII masking & prompt-injection block' },
+      { step: '02', name: 'ChromaDB / FAISS RAG', detail: 'Policy MMR drafts or PII-free 20-table metadata' },
+      { step: '03', name: 'Cyclic Retry Agent', detail: 'LCEL / SQL agent with 1-retry Pydantic verification' },
+      { step: '04', name: 'HITL / Read-Only Gate', detail: 'MERN Inbox (<0.75 / >₹5k) or read-only SQLite' },
     ],
     codeLanguage: 'python',
-    codeSnippet: `graph = StateGraph(AgentState)
-graph.add_node("input_guard", input_guard_node)
-graph.add_node("retriever", faiss_retriever_node)
-graph.add_node("grader", cosine_grader_node)
-graph.add_node("rewriter", bounded_rewrite_node)
-graph.add_node("synthesizer", xml_sandbox_synth_node)
-graph.add_conditional_edges("grader", route_after_grade, {
-    "synthesize": "synthesizer", "rewrite": "rewriter", "refuse": "refuse"
+    codeSnippet: `graph = StateGraph(TriageSqlState)
+graph.add_node("pii_guard", mask_and_block_injection)
+graph.add_node("retrieve_context", mmr_policy_or_schema_rag)
+graph.add_node("agent_step", generate_with_pydantic)
+graph.add_conditional_edges("verify", route_retry_or_escalate, {
+    "retry": "agent_step", "escalate": "reviewer_inbox", "done": END
 })`,
   },
   {
-    id: 'ml-pipeline',
-    label: 'RetainIQ & FraudLens ML',
-    eyebrow: 'LEAKAGE-FREE & TEMPORAL ML HYGIENE',
+    id: 'creditguard-ml',
+    label: 'CreditGuard ML',
+    eyebrow: 'COST-SENSITIVE 150K BORROWER PIPELINE',
     summary:
-      'How RetainIQ and FraudLens split data first, calibrate probabilities inside CV folds, and tune operating cutoffs to financial unit economics.',
+      'How CreditGuard trains a leakage-safe RandomForest using 5-fold GridSearchCV on 150k borrowers and optimizes decision cutoffs to asymmetric default costs.',
     nodes: [
-      { step: '01', name: 'Split / Temporal Gate', detail: 'Stratified 80/20 or chronological 70/15/15 split' },
-      { step: '02', name: 'In-Fold ColumnTransformer', detail: 'Imputation & scaling strictly on training folds' },
-      { step: '03', name: 'Platt / Sigmoid Calibration', detail: 'Reliable Brier scores across HGB, RF & LR' },
-      { step: '04', name: 'Cost-Threshold Sweep', detail: 'OOF cutoff optimization for net financial savings' },
+      { step: '01', name: 'Leakage-Safe Split', detail: '150k borrower records split before scaling/tuning' },
+      { step: '02', name: '5-Fold GridSearchCV', detail: 'RandomForest Recall lifted 16.56% -> 50.87%' },
+      { step: '03', name: 'Asymmetric Cost Sweep', detail: 'Cutoff tuned to ₹26.75Cr holdout profit (+₹1.78Cr)' },
+      { step: '04', name: 'Joblib + TiDB Serving', detail: 'FastAPI on Render + React dashboard on Vercel' },
     ],
     codeLanguage: 'python',
-    codeSnippet: `X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, test_size=0.20, random_state=42)
-base_pipe = Pipeline([
-    ("prep", ColumnTransformer([("num", num_pipe, num_cols), ("cat", cat_pipe, cat_cols)])),
-    ("clf", HistGradientBoostingClassifier(random_state=42)),
+    codeSnippet: `pipe = Pipeline([
+    ("prep", ColumnTransformer([("num", SimpleImputer(strategy="median"), num_cols)])),
+    ("clf", RandomForestClassifier(class_weight="balanced", random_state=42)),
 ])
-calibrated = CalibratedClassifierCV(base_pipe, method="sigmoid", cv=5).fit(X_tr, y_tr)`,
+search = GridSearchCV(pipe, param_grid, cv=5, scoring="recall").fit(X_train, y_train)`,
   },
 ]
 
@@ -196,47 +193,48 @@ export const FRESHER_PROOF_CARDS = [
     id: 'proof-edu',
     eyebrow: 'ACADEMIC DEGREE',
     title: "B.Tech CSE '25",
-    quote: `${EXPERIENCE_TIMELINE[1].organization}, ${EXPERIENCE_TIMELINE[1].location} (${EXPERIENCE_TIMELINE[1].period}).`,
-    metric: EXPERIENCE_TIMELINE[1].highlight,
+    quote: `${EXPERIENCE_TIMELINE[2].organization}, ${EXPERIENCE_TIMELINE[2].location} (${EXPERIENCE_TIMELINE[2].period}).`,
+    metric: EXPERIENCE_TIMELINE[2].highlight,
   },
   {
     id: 'proof-cert',
-    eyebrow: 'FULL-STACK TRAINING',
-    title: 'UI Full-Stack',
-    quote: `${EXPERIENCE_TIMELINE[0].organization} (${EXPERIENCE_TIMELINE[0].period}) covering React, JS, and REST integration.`,
-    metric: 'Certified',
-  },
-  {
-    id: 'proof-shipped',
-    eyebrow: '6 ENGINEERED SYSTEMS',
-    title: '6 AI Platforms',
+    eyebrow: 'TRAINING & CERTS',
+    title: 'AI/ML & MERN',
     quote:
-      'DocuMind, RetainIQ, FlowPilot, ResearchOS, FraudLens, and AegisGraph built with React 19, FastAPI, MongoDB Atlas, and Cloudflare R2.',
-    metric: 'Full-Stack Suite',
+      'IIT Patna (Masai School) AI & ML Program (2026) and Naresh Technologies UI Full Stack Web Development Certification (2025).',
+    metric: '2 Certifications',
   },
   {
     id: 'proof-documind',
-    eyebrow: 'ENTERPRISE RAG EVAL',
-    title: 'DocuMind Eval',
+    eyebrow: 'ENTERPRISE VECTOR RAG',
+    title: 'DocuMind Live',
     quote:
-      'Achieved 0.9667 Recall@3, 0.9167 MRR, and 1.0000 page coverage across 20 golden Q&A pairs via tenant-filtered Atlas Vector Search and MMR.',
+      'Multi-tenant Atlas Vector Search + Cloudflare R2 ingestion scoring 0.9667 Recall@3, 0.9000 MRR, and 100% page coverage.',
     metric: '96.67% Recall@3',
   },
   {
-    id: 'proof-security',
-    eyebrow: 'AGENTIC GUARDRAILS',
-    title: 'LangGraph & Evals',
+    id: 'proof-triageflow',
+    eyebrow: 'GOVERNED AGENTIC HUB',
+    title: 'TriageFlow Live',
     quote:
-      'Passed 15/15 FlowPilot governance tests, 10 AegisGraph adversarial guardrail cases, and 1.0000 ResearchOS Claim Faithfulness.',
-    metric: '100% Verified',
+      'Cyclic LangGraph PII masking & injection blocking, ChromaDB Policy RAG, and MERN Reviewer Inbox isolating >₹5,000 refunds.',
+    metric: 'MERN + LangGraph',
   },
   {
-    id: 'proof-ml-impact',
-    eyebrow: 'LEAKAGE-FREE ML',
-    title: 'RetainIQ & Fraud',
+    id: 'proof-sqlpilot',
+    eyebrow: 'TEXT-TO-SQL COPILOT',
+    title: 'SQLPilot Live',
     quote:
-      'Calibrated HistGradientBoosting (+₹2,17,350 retention savings) and chronological-split FraudLens cutting holdout loss by 42.3%.',
-    metric: '42.3% Loss Saved',
+      'PII-safe FAISS retrieval over 20 SQLite tables, cyclic LangGraph read-only SQL agent, and Pandas IQR outlier BI dashboard.',
+    metric: '20 Tables · FAISS',
+  },
+  {
+    id: 'proof-creditguard',
+    eyebrow: 'COST-SENSITIVE ML',
+    title: 'CreditGuard Live',
+    quote:
+      'Leakage-safe 5-fold RandomForest on 150k borrowers lifting Recall from 16.56% to 50.87% for ₹26.75Cr holdout profit (+₹1.78Cr).',
+    metric: '+₹1.78Cr Profit',
   },
 ]
 
@@ -257,26 +255,26 @@ export const TIMELINE_FAQ_ACCORDIONS = [
   })),
   {
     id: 'faq-guardrails',
-    tag: 'Technical Q&A · RAG',
-    question: 'How do I prevent hallucinations and malformed JSON in RAG pipelines?',
+    tag: 'Technical Q&A · RAG & Agents',
+    question: 'How do I enforce guardrails across RAG and Text-to-SQL workflows?',
     answer:
-      'In DocuMind and AegisGraph, I combine metadata-filtered retrieval + MMR re-ranking with XML evidence sandboxing, a minimum similarity refusal gate (0.18–0.20), and Instructor / Pydantic v2 schema + chunk_id provenance validation.',
-    skills: ['LangGraph', 'FAISS', 'Atlas Vector', 'Pydantic v2'],
+      'In DocuMind, TriageFlow, and SQLPilot, I combine <document_evidence> XML sandboxing, reversible PII masking, < 0.20 cosine refusal thresholds, ChromaDB/FAISS metadata filters excluding PII rows, and strict read-only database access.',
+    skills: ['LangGraph', 'Atlas Vector', 'ChromaDB', 'FAISS'],
   },
   {
     id: 'faq-leakage',
-    tag: 'Technical Q&A · ML Hygiene',
-    question: 'How do I prevent data leakage in Scikit-learn tabular workflows?',
+    tag: 'Technical Q&A · Cost-Sensitive ML',
+    question: 'How did I optimize CreditGuard beyond raw accuracy?',
     answer:
-      'Across RetainIQ and FraudLens, holdout splits (stratified or strict chronological) run before any preprocessing, imputers/scalers fit exclusively inside cross-validation folds, and risk cutoffs are tuned via out-of-fold probabilities.',
-    skills: ['Scikit-learn', 'CalibratedClassifierCV', 'Temporal Splits'],
+      'I trained a leakage-safe RandomForest pipeline using 5-fold GridSearchCV on 150k borrowers (lifting default Recall from 16.56% to 50.87%) and tuned the decision cutoff against asymmetric underwriting costs to capture ₹26.75Cr holdout profit (+₹1.78Cr).',
+    skills: ['Scikit-learn', '5-Fold GridSearchCV', 'Joblib', 'TiDB MySQL'],
   },
   {
     id: 'faq-availability',
     tag: 'Hiring · Fresher Readiness',
     question: 'What roles am I targeting as a 2025 Computer Science graduate?',
     answer:
-      'Entry-level / Fresher Gen AI Engineer, Applied ML Developer, and Full-Stack Software Engineer roles (Python, FastAPI, React, MongoDB). Based in Andhra Pradesh, India and open to relocation or remote teams.',
+      'Entry-level / Fresher Gen AI Engineer, Applied ML Developer, and Full-Stack Software Engineer roles (Python, FastAPI, React, MongoDB/MySQL). Based in Andhra Pradesh, India and open to relocation or remote teams.',
     skills: ['Entry-Level Gen AI', 'Full-Stack', 'Immediate Joiner'],
   },
 ]

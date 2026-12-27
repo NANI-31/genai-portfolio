@@ -28,8 +28,8 @@ def run_verification() -> None:
         assert health.status_code == 200, health.text
         health_data = health.json()
         assert health_data["status"] == "ok"
-        assert health_data["projectsIndexed"] == 6
-        assert health_data["indexedChunks"] >= 15
+        assert health_data["projectsIndexed"] == 4
+        assert health_data["indexedChunks"] >= 11
 
         # 2. Grounded SSE test — DocuMind
         chat_res = client.post(
@@ -52,20 +52,20 @@ def run_verification() -> None:
         assert citation_events and any(c["slug"] == "documind" for c in citation_events[0])
         assert done_events and isinstance(done_events[0].get("latencyMs"), int)
 
-        # 3. Grounded JSON fallback test — AegisGraph
+        # 3. Grounded JSON fallback test — TriageFlow
         json_res = client.post(
             "/api/chat",
             headers={"X-Session-Id": "verify-sess-2", "Accept": "application/json"},
             json={
                 "sessionId": "verify-sess-2",
-                "activeProjectSlug": "aegisgraph-guardrail-rag",
-                "messages": [{"role": "user", "content": "Explain AegisGraph FAISS guardrails."}],
+                "activeProjectSlug": "triageflow",
+                "messages": [{"role": "user", "content": "Explain TriageFlow LangGraph PII guardrails and ChromaDB."}],
             },
         )
         assert json_res.status_code == 200, json_res.text
         json_data = json_res.json()
-        assert "AegisGraph" in json_data["reply"]
-        assert any(c["slug"] == "aegisgraph-guardrail-rag" for c in json_data["sources"])
+        assert "TriageFlow" in json_data["reply"]
+        assert any(c["slug"] == "triageflow" for c in json_data["sources"])
 
         # 4. Prompt-injection refusal check
         inj_res = client.post(

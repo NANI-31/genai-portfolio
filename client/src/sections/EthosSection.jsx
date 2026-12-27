@@ -47,7 +47,7 @@ export function EthosSection() {
           <div className="mt-8 flex flex-wrap justify-center gap-2.5">
             {[
               'B.Tech CSE (2021–2025) · CGPA 7.4/10',
-              'UI Full-Stack Certified (2025)',
+              'IIT Patna AI & ML + UI Full-Stack Certs',
               'Open to Entry-Level AI/ML & SWE Roles',
             ].map((item) => (
               <span

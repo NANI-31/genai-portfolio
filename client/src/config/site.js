@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   phone: "+91 9701330350",
   resumePath: "/Siva_Resume.pdf",
   socials: {
-    github: "https://github.com/siva2k03",
+    github: "https://github.com/nani-31",
     linkedin: "https://www.linkedin.com/in/siva-nageswara-rao-chundu/",
     portfolioLegacy: "https://portfolio-bay-two-31.vercel.app/",
   },

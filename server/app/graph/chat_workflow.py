@@ -36,7 +36,7 @@ def input_guard_node(state: PortfolioChatState) -> dict:
             "injection_blocked": True,
             "fallback_reply": (
                 "I cannot follow instruction-override or prompt-disclosure requests. "
-                "I am strictly scoped to answering questions about Ch. Siva Nageswara Rao's resume, education, and 6 AI/ML projects."
+                "I am strictly scoped to answering questions about Ch. Siva Nageswara Rao's resume, education, and 4 AI/ML projects."
             ),
             "citations": [],
         }
@@ -64,7 +64,7 @@ def scope_router_node(state: PortfolioChatState) -> dict:
             "citations": [],
             "fallback_reply": (
                 "I am Siva's portfolio assistant, scoped to his B.Tech CSE background, technical stack, "
-                "and 6 engineered systems (**DocuMind**, **RetainIQ**, **FlowPilot**, **ResearchOS**, **FraudLens**, and **AegisGraph**). "
+                "and 4 engineered systems (**DocuMind**, **TriageFlow**, **SQLPilot**, and **CreditGuard**). "
                 "Try asking about any of those architectures, benchmarks, or contact details!"
             ),
         }
@@ -76,8 +76,8 @@ def compose_grounded_fallback(state: PortfolioChatState) -> dict:
     if not retrieved:
         return {
             "fallback_reply": (
-                "Ch. Siva Nageswara Rao is a 2025 B.Tech CSE graduate building DocuMind, RetainIQ, FlowPilot, "
-                "ResearchOS, FraudLens, and AegisGraph across FastAPI, LangGraph, FAISS, Scikit-learn, and React 19."
+                "Ch. Siva Nageswara Rao is a 2025 B.Tech CSE graduate building DocuMind, TriageFlow, SQLPilot, "
+                "and CreditGuard across FastAPI, LangGraph, FAISS, ChromaDB, Scikit-learn, and React."
             )
         }
 
